@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>واٹر سپلائی سکیم — کلر سیداں</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Oxanium:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<!-- Firebase -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, get, update, remove, onValue, push } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDNmM2DXckgUDMCmvff0Kw8WdkPBQGUMbg",
+  authDomain: "online-bill-c136d.firebaseapp.com",
+  databaseURL: "https://online-bill-c136d-default-rtdb.firebaseio.com",
+  projectId: "online-bill-c136d",
+  storageBucket: "online-bill-c136d.firebasestorage.app",
+  messagingSenderId: "357316049749",
+  appId: "1:357316049749:web:c3ec6a9016e1224a300ddc"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+window.firebaseDB = db;
+window.firebaseRef = ref;
+window.firebaseSet = set;
+window.firebaseGet = get;
+window.firebaseUpdate = update;
+window.firebaseRemove = remove;
+window.firebaseOnValue = onValue;
+window.firebasePush = push;
+window.firebaseReady = true;
+document.dispatchEvent(new Event('firebaseReady'));
+</script>
+
+<style>
+:root {
+  --navy:#0a1628; --navy2:#112240; --navy3:#1d3461;
+  --teal:#00d4aa; --teal2:#00b894;
+  --amber:#f5a623; --red:#e74c3c; --green:#27ae60;
+  --text:#e8f0fe; --muted:#8899bb;
+  --card:rgba(17,34,64,0.97); --border:rgba(0,212,170,0.2);
+  --shadow:0 8px 32px rgba(0,0,0,0.4);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--navy);color:var(--text);font-family:'Noto Nastaliq Urdu',serif;min-height:100vh;direction:rtl;}
+
+/* ===== LOGIN ===== */
+#login-screen{
+  position:fixed;inset:0;
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy3) 100%);
+  display:flex;align-items:center;justify-content:center;z-index:9999;
+}
+#login-screen.hidden{display:none;}
+.login-box{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:20px;padding:36px 28px;width:94%;max-width:400px;
+  box-shadow:var(--shadow);
+}
+.login-logo{font-size:44px;text-align:center;margin-bottom:8px;}
+.login-title{font-size:19px;font-weight:700;color:var(--teal);text-align:center;margin-bottom:4px;}
+.login-sub{font-size:12px;color:var(--muted);text-align:center;margin-bottom:22px;}
+.role-tabs{display:flex;gap:6px;margin-bottom:18px;background:rgba(255,255,255,0.05);border-radius:10px;padding:4px;}
+.role-tab{flex:1;padding:10px;border:none;border-radius:7px;font-family:'Noto Nastaliq Urdu',serif;font-size:13px;cursor:pointer;color:var(--muted);background:transparent;transition:all .2s;}
+.role-tab.active{background:var(--teal);color:var(--navy);font-weight:700;}
+.l-input{
+  width:100%;background:rgba(255,255,255,0.06);border:1px solid var(--border);
+  border-radius:10px;padding:12px 16px;color:var(--text);font-size:14px;
+  font-family:'Noto Nastaliq Urdu',serif;outline:none;direction:rtl;
+  margin-bottom:12px;transition:border-color .2s;
+}
+.l-input:focus{border-color:var(--teal);}
+.l-input option{background:var(--navy2);}
+.login-btn{
+  width:100%;padding:13px;background:linear-gradient(135deg,var(--teal),var(--teal2));
+  color:var(--navy);border:none;border-radius:10px;font-size:15px;font-weight:700;
+  font-family:'Noto Nastaliq Urdu',serif;cursor:pointer;transition:all .2s;margin-top:4px;
+}
+.login-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,212,170,0.3);}
+.login-err{color:var(--red);font-size:12px;margin-top:8px;text-align:center;display:none;}
+.loading-msg{color:var(--teal);font-size:13px;text-align:center;padding:10px;}
+
+/* ===== HEADER ===== */
+header{
+  background:linear-gradient(135deg,var(--navy2),var(--navy3));
+  border-bottom:2px solid var(--teal);padding:0 20px;
+  display:flex;align-items:center;justify-content:space-between;
+  height:65px;position:sticky;top:0;z-index:100;
+  box-shadow:0 4px 20px rgba(0,212,170,0.15);
+}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--teal),var(--teal2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.logo-text h1{font-size:15px;font-weight:700;color:var(--teal);}
+.logo-text p{font-size:11px;color:var(--muted);}
+.header-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.hbadge{background:rgba(0,212,170,0.12);border:1px solid var(--border);border-radius:8px;padding:5px 12px;font-size:12px;color:var(--teal);}
+.logout-btn{background:rgba(231,76,60,0.15);border:1px solid rgba(231,76,60,0.3);border-radius:8px;padding:6px 12px;color:var(--red);font-size:12px;font-family:'Noto Nastaliq Urdu',serif;cursor:pointer;transition:all .2s;}
+.logout-btn:hover{background:rgba(231,76,60,0.25);}
+
+/* ===== NAV ===== */
+nav{background:var(--navy2);border-bottom:1px solid var(--border);display:flex;gap:2px;padding:0 14px;overflow-x:auto;}
+.tab{padding:12px 16px;cursor:pointer;font-size:13px;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;transition:all .25s;display:flex;align-items:center;gap:5px;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--teal);border-bottom-color:var(--teal);}
+
+/* ===== MAIN ===== */
+main{padding:18px;max-width:1300px;margin:0 auto;}
+.page{display:none;}
+.page.active{display:block;}
+
+/* ===== STATS ===== */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:22px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;position:relative;overflow:hidden;transition:transform .2s;}
+.stat-card:hover{transform:translateY(-2px);}
+.stat-card::before{content:'';position:absolute;top:0;right:0;width:55px;height:55px;border-radius:0 14px 0 55px;opacity:.15;}
+.stat-card.teal::before{background:var(--teal);}
+.stat-card.amber::before{background:var(--amber);}
+.stat-card.red::before{background:var(--red);}
+.stat-card.green::before{background:var(--green);}
+.stat-icon{font-size:26px;margin-bottom:8px;}
+.stat-num{font-family:'Oxanium',sans-serif;font-size:30px;font-weight:800;}
+.stat-card.teal .stat-num{color:var(--teal);}
+.stat-card.amber .stat-num{color:var(--amber);}
+.stat-card.red .stat-num{color:var(--red);}
+.stat-card.green .stat-num{color:var(--green);}
+.stat-label{font-size:12px;color:var(--muted);margin-top:4px;}
+
+/* ===== SECTION ===== */
+.section-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px;}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+.section-title{font-size:15px;font-weight:700;color:var(--teal);display:flex;align-items:center;gap:8px;}
+
+/* ===== BUTTONS ===== */
+.btn{padding:9px 16px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-family:'Noto Nastaliq Urdu',serif;transition:all .2s;display:inline-flex;align-items:center;gap:6px;}
+.btn-primary{background:var(--teal);color:var(--navy);font-weight:700;}
+.btn-primary:hover{background:var(--teal2);transform:translateY(-1px);}
+.btn-green{background:var(--green);color:#fff;font-weight:700;}
+.btn-green:hover{opacity:.9;}
+.btn-amber{background:var(--amber);color:var(--navy);font-weight:700;}
+.btn-red{background:var(--red);color:#fff;font-weight:700;}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text);}
+.btn-outline:hover{border-color:var(--teal);color:var(--teal);}
+.btn-sm{padding:5px 11px;font-size:12px;}
+.btn-block{width:100%;justify-content:center;padding:13px;font-size:14px;}
+
+/* ===== FORM ===== */
+.form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+.form-group label{font-size:12px;color:var(--muted);}
+.form-group input,.form-group select,.form-group textarea{
+  background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:8px;
+  padding:10px 14px;color:var(--text);font-size:13px;font-family:'Noto Nastaliq Urdu',serif;
+  outline:none;transition:border-color .2s;direction:rtl;width:100%;
+}
+.form-group input:focus,.form-group select:focus{border-color:var(--teal);}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;}
+
+/* ===== TABLE ===== */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th{background:rgba(0,212,170,0.08);color:var(--teal);font-size:12px;padding:11px 13px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:11px 13px;border-bottom:1px solid rgba(255,255,255,0.05);font-size:13px;vertical-align:middle;}
+tr:hover td{background:rgba(0,212,170,0.04);}
+
+/* ===== BADGE ===== */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-family:'Oxanium',sans-serif;font-weight:600;}
+.badge-green{background:rgba(39,174,96,0.2);color:#2ecc71;border:1px solid rgba(39,174,96,0.3);}
+.badge-amber{background:rgba(245,166,35,0.2);color:var(--amber);border:1px solid rgba(245,166,35,0.3);}
+.badge-red{background:rgba(231,76,60,0.2);color:#e74c3c;border:1px solid rgba(231,76,60,0.3);}
+
+/* ===== PROGRESS ===== */
+.progress-wrap{background:rgba(255,255,255,0.1);border-radius:20px;height:8px;overflow:hidden;}
+.progress-bar{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--teal),var(--teal2));transition:width .5s;}
+
+/* ===== MODAL ===== */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:999;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--navy2);border:1px solid var(--border);border-radius:16px;padding:26px;width:92%;max-width:480px;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow);}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.modal-title{font-size:15px;font-weight:700;color:var(--teal);}
+.close-btn{background:rgba(255,255,255,0.1);border:none;border-radius:6px;padding:6px 10px;color:var(--text);cursor:pointer;font-size:15px;}
+
+/* ===== NOTIF ===== */
+.notif{position:fixed;top:72px;left:50%;transform:translateX(-50%);background:var(--teal);color:var(--navy);padding:11px 22px;border-radius:10px;font-weight:700;font-size:13px;z-index:9999;opacity:0;pointer-events:none;transition:opacity .3s;text-align:center;white-space:nowrap;}
+.notif.show{opacity:1;}
+
+/* ===== LOCATION ===== */
+.loc-entry{display:flex;align-items:center;gap:12px;padding:12px;background:rgba(255,255,255,0.03);border-radius:10px;margin-bottom:8px;border:1px solid var(--border);}
+.loc-dot{width:10px;height:10px;border-radius:50%;background:var(--teal);flex-shrink:0;box-shadow:0 0 8px var(--teal);}
+
+/* ===== CHART ===== */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.chart-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;}
+.chart-title{font-size:13px;color:var(--teal);margin-bottom:14px;}
+
+/* ===== QUICK BILL ===== */
+.quick-item{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:10px;border:1px solid var(--border);margin-bottom:8px;background:rgba(255,255,255,0.02);transition:background .2s;}
+.quick-item:hover{background:rgba(0,212,170,0.05);}
+.quick-name{font-size:14px;font-weight:600;}
+.quick-area{font-size:12px;color:var(--muted);margin-top:2px;}
+.quick-conn{font-family:'Oxanium';font-size:12px;color:var(--teal);}
+
+/* ===== SEARCH ===== */
+.search-box{background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:8px;padding:9px 13px;color:var(--text);font-size:13px;font-family:'Noto Nastaliq Urdu',serif;outline:none;direction:rtl;}
+.search-box:focus{border-color:var(--teal);}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--navy);}
+::-webkit-scrollbar-thumb{background:var(--navy3);border-radius:3px;}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:768px){
+  .chart-grid{grid-template-columns:1fr;}
+  main{padding:14px;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr 1fr;}
+}
+select option{background:var(--navy2);}
+.att-card{background:rgba(0,212,170,0.06);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px;text-align:center;}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,212,170,0.6);}70%{box-shadow:0 0 0 12px rgba(0,212,170,0);}100%{box-shadow:0 0 0 0 rgba(0,212,170,0);}}
+.gps-active{animation:pulse 1.5s infinite;background:var(--teal)!important;color:var(--navy)!important;}
+</style>
+</head>
+<body>
+
+<div class="notif" id="notif"></div>
+
+<!-- ========== LOGIN ========== -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">💧</div>
+    <div class="login-title">واٹر سپلائی سکیم</div>
+    <div class="login-sub">کلر سیداں</div>
+
+    <div class="role-tabs">
+      <button class="role-tab active" onclick="setRole('admin')">🔐 ایڈمن</button>
+      <button class="role-tab" onclick="setRole('clerk')">👤 کلرک</button>
+    </div>
+
+    <!-- Admin Login -->
+    <div id="admin-login-form">
+      <input type="password" class="l-input" id="admin-pass" placeholder="ایڈمن پاسورڈ داخل کریں">
+      <button class="login-btn" onclick="adminLogin()">🔐 ایڈمن لاگ ان</button>
+      <div class="login-err" id="admin-err">⚠ پاسورڈ غلط ہے</div>
+    </div>
+
+    <!-- Clerk Login -->
+    <div id="clerk-login-form" style="display:none">
+      <div class="loading-msg" id="clerk-loading">⏳ کلرکس لوڈ ہو رہے ہیں...</div>
+      <select class="l-input" id="clerk-sel" style="display:none">
+        <option value="">— اپنا نام منتخب کریں —</option>
+      </select>
+      <input type="password" class="l-input" id="clerk-pin" placeholder="PIN داخل کریں (ڈیفالٹ: 1234)" style="display:none">
+      <button class="login-btn" id="clerk-login-btn" onclick="clerkLogin()" style="display:none">👤 کلرک لاگ ان</button>
+      <div class="login-err" id="clerk-err">⚠ PIN غلط ہے یا نام منتخب نہیں</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== HEADER ========== -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">💧</div>
+    <div class="logo-text">
+      <h1>واٹر سپلائی سکیم</h1>
+      <p id="header-role-label">کلر سیداں</p>
+    </div>
+  </div>
+  <div class="header-left">
+    <div class="hbadge" id="header-user-badge">—</div>
+    <div class="hbadge" id="header-date"></div>
+    <button class="logout-btn" onclick="doLogout()">⬅ لاگ آؤٹ</button>
+  </div>
+</header>
+
+<!-- ========== ADMIN NAV ========== -->
+<nav id="admin-nav" style="display:none">
+  <div class="tab active" onclick="showPage('dashboard')" data-page="dashboard">📊 ڈیش بورڈ</div>
+  <div class="tab" onclick="showPage('clerks')" data-page="clerks">👤 کلرکس</div>
+  <div class="tab" onclick="showPage('bills')" data-page="bills">📋 بل اسٹیٹس</div>
+  <div class="tab" onclick="showPage('location')" data-page="location">📍 لوکیشن</div>
+  <div class="tab" onclick="showPage('connections')" data-page="connections">🔗 کنکشنز</div>
+  <div class="tab" onclick="showPage('reports')" data-page="reports">📄 رپورٹس</div>
+</nav>
+
+<!-- ========== CLERK NAV ========== -->
+<nav id="clerk-nav" style="display:none">
+  <div class="tab active" onclick="showClerkPage('chome')" data-cpage="chome">🏠 ہوم</div>
+  <div class="tab" onclick="showClerkPage('cbills')" data-cpage="cbills">📋 میرے بل</div>
+  <div class="tab" onclick="showClerkPage('cattendance')" data-cpage="cattendance">✅ حاضری</div>
+  <div class="tab" onclick="showClerkPage('clocation')" data-cpage="clocation">📍 لوکیشن</div>
+</nav>
+
+<main>
+
+<!-- ============================== ADMIN PAGES ============================== -->
+
+<!-- DASHBOARD -->
+<div class="page" id="page-dashboard">
+  <div class="stats-grid">
+    <div class="stat-card teal"><div class="stat-icon">🔗</div><div class="stat-num" id="s-total">0</div><div class="stat-label">کل کنکشنز</div></div>
+    <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-num" id="s-delivered">0</div><div class="stat-label">بل تقسیم</div></div>
+    <div class="stat-card amber"><div class="stat-icon">⏳</div><div class="stat-num" id="s-pending">0</div><div class="stat-label">بل باقی</div></div>
+    <div class="stat-card red"><div class="stat-icon">👤</div><div class="stat-num" id="s-clerks">0</div><div class="stat-label">کلرکس</div></div>
+  </div>
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title">📈 ماہانہ پیش رفت</div>
+      <span class="badge badge-amber" id="prog-pct">0% مکمل</span>
+    </div>
+    <div class="progress-wrap" style="height:14px"><div class="progress-bar" id="main-progress" style="width:0%"></div></div>
+  </div>
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title">👥 کلرک وار خلاصہ</div>
+      <button class="btn btn-primary btn-sm" onclick="showPage('clerks')">تفصیل</button>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>کلرک</th><th>کل بل</th><th>تقسیم</th><th>باقی</th><th>پیش رفت</th><th>آج</th></tr></thead>
+      <tbody id="dash-clerk-tbody"></tbody></table>
+    </div>
+  </div>
+  <div class="chart-grid">
+    <div class="chart-box"><div class="chart-title">📊 روزانہ تقسیم (7 دن)</div><canvas id="dailyChart" height="200"></canvas></div>
+    <div class="chart-box"><div class="chart-title">🥧 کلرک وار</div><canvas id="clerkPieChart" height="200"></canvas></div>
+  </div>
+</div>
+
+<!-- CLERKS -->
+<div class="page" id="page-clerks">
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title">👤 کلرکس مینجمنٹ</div>
+      <button class="btn btn-primary" onclick="openModal('modal-clerk')">+ نیا کلرک</button>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>#</th><th>نام</th><th>فون</th><th>کنکشن</th><th>تقسیم</th><th>باقی</th><th>آج</th><th>دن</th><th>%</th><th>عمل</th></tr></thead>
+      <tbody id="clerks-tbody"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- BILLS -->
+<div class="page" id="page-bills">
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title">📋 بل اسٹیٹس</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input class="search-box" placeholder="🔍 تلاش..." oninput="filterBills(this.value)" style="width:160px;font-size:12px">
+        <select class="search-box" onchange="filterBillsByClerk(this.value)" id="bill-clerk-filter" style="font-size:12px">
+          <option value="">سب کلرکس</option>
+        </select>
+        <select class="search-box" onchange="filterBillsByStatus(this.value)" style="font-size:12px">
+          <option value="">سب</option>
+          <option value="pending">باقی</option>
+          <option value="delivered">تقسیم</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>نمبر</th><th>مالک</th><th>علاقہ</th><th>کلرک</th><th>رقم</th><th>اسٹیٹس</th><th>تاریخ</th><th>عمل</th></tr></thead>
+      <tbody id="bills-tbody"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- LOCATION -->
+<div class="page" id="page-location">
+  <div class="section-card">
+    <div class="section-title">📍 لوکیشن لاگ</div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+      <select class="search-box" onchange="filterLocations(this.value)" id="loc-filter">
+        <option value="">سب کلرکس</option>
+      </select>
+    </div>
+    <div id="location-log"></div>
+  </div>
+</div>
+
+<!-- CONNECTIONS -->
+<div class="page" id="page-connections">
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title">🔗 کنکشن مینجمنٹ</div>
+      <button class="btn btn-primary" onclick="openAddConn()">+ نیا کنکشن</button>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>نمبر</th><th>مالک</th><th>علاقہ</th><th>فون</th><th>رقم</th><th>کلرک</th><th>عمل</th></tr></thead>
+      <tbody id="conn-tbody"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- REPORTS -->
+<div class="page" id="page-reports">
+  <div class="section-card">
+    <div class="section-title">📄 رپورٹ بنائیں</div>
+    <div class="form-grid" style="margin-bottom:16px">
+      <div class="form-group"><label>قسم</label>
+        <select id="report-type" onchange="renderReportPreview()">
+          <option value="daily">روزانہ</option>
+          <option value="monthly">ماہانہ</option>
+          <option value="clerk">کلرک وار</option>
+        </select>
+      </div>
+      <div class="form-group"><label>کلرک</label>
+        <select id="report-clerk" onchange="renderReportPreview()"><option value="">سب</option></select>
+      </div>
+      <div class="form-group"><label>تاریخ</label><input type="date" id="report-date"></div>
+      <div class="form-group" style="justify-content:flex-end;padding-top:18px">
+        <button class="btn btn-amber" onclick="generatePDF()">📥 PDF</button>
+      </div>
+    </div>
+  </div>
+  <div class="section-card">
+    <div class="section-title">👁 پیش نظارہ</div>
+    <div id="report-preview"></div>
+  </div>
+</div>
+
+<!-- ============================== CLERK PAGES ============================== -->
+
+<!-- CLERK HOME -->
+<div class="page" id="page-chome">
+  <div class="stats-grid">
+    <div class="stat-card teal"><div class="stat-icon">📋</div><div class="stat-num" id="ch-total">0</div><div class="stat-label">کل بل</div></div>
+    <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-num" id="ch-done">0</div><div class="stat-label">تقسیم</div></div>
+    <div class="stat-card amber"><div class="stat-icon">⏳</div><div class="stat-num" id="ch-pending">0</div><div class="stat-label">باقی</div></div>
+  </div>
+  <div class="section-card">
+    <div class="section-title">📈 میری پیش رفت</div>
+    <div class="progress-wrap" style="height:12px;margin-bottom:8px"><div class="progress-bar" id="my-progress" style="width:0%"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)">
+      <span id="cp-done">0 تقسیم</span>
+      <span id="cp-pct" style="color:var(--teal);font-family:'Oxanium';font-weight:700">0%</span>
+      <span id="cp-total">0 کل</span>
+    </div>
+  </div>
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title">⚡ باقی بل — فوری تقسیم</div>
+      <select class="search-box" id="area-filter-home" onchange="renderHomeList()" style="font-size:12px">
+        <option value="">سب علاقے</option>
+      </select>
+    </div>
+    <div id="home-bill-list"></div>
+    <div id="home-empty" style="display:none;text-align:center;color:var(--muted);padding:20px;font-size:14px">🎉 تمام بل تقسیم ہو گئے!</div>
+  </div>
+</div>
+
+<!-- CLERK BILLS -->
+<div class="page" id="page-cbills">
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-title">📋 میرے تمام بل</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input class="search-box" placeholder="🔍 تلاش..." oninput="filterMyBills(this.value)" style="width:160px;font-size:12px">
+        <select class="search-box" onchange="filterMyBillsStatus(this.value)" style="font-size:12px">
+          <option value="">سب</option>
+          <option value="pending">باقی</option>
+          <option value="delivered">تقسیم</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>نمبر</th><th>مالک</th><th>علاقہ</th><th>رقم</th><th>اسٹیٹس</th><th>عمل</th></tr></thead>
+      <tbody id="my-bills-tbody"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- CLERK ATTENDANCE -->
+<div class="page" id="page-cattendance">
+  <div class="section-card">
+    <div class="section-title">✅ آج کی حاضری</div>
+    <div class="att-card">
+      <div style="font-size:44px;margin-bottom:8px" id="att-emoji">❓</div>
+      <div style="font-size:16px;font-weight:700;margin-bottom:4px" id="att-label">ابھی حاضری نہیں لگی</div>
+      <div style="font-size:12px;color:var(--muted)" id="att-time">بٹن دبائیں</div>
+    </div>
+    <button class="btn btn-primary btn-block" id="mark-att-btn" onclick="markAttendance()">✅ حاضری لگائیں</button>
+  </div>
+  <div class="section-card">
+    <div class="section-title">📅 ماہانہ ریکارڈ</div>
+    <div style="display:flex;gap:14px;margin-bottom:16px">
+      <div style="flex:1;text-align:center;background:rgba(0,212,170,0.08);border:1px solid var(--border);border-radius:10px;padding:14px">
+        <div style="font-family:'Oxanium';font-size:26px;font-weight:800;color:var(--teal)" id="att-days">0</div>
+        <div style="font-size:12px;color:var(--muted)">فیلڈ دن</div>
+      </div>
+      <div style="flex:1;text-align:center;background:rgba(39,174,96,0.08);border:1px solid rgba(39,174,96,0.2);border-radius:10px;padding:14px">
+        <div style="font-family:'Oxanium';font-size:26px;font-weight:800;color:var(--green)" id="att-today-bills">0</div>
+        <div style="font-size:12px;color:var(--muted)">آج تقسیم</div>
+      </div>
+    </div>
+    <div id="att-log-list"></div>
+  </div>
+</div>
+
+<!-- CLERK LOCATION -->
+<div class="page" id="page-clocation">
+  <div class="section-card">
+    <div class="section-title">📍 لوکیشن اپڈیٹ</div>
+    <div class="form-group"><label>علاقہ / محلہ *</label><input type="text" id="loc-area-input" placeholder="مثال: محلہ نیا آباد"></div>
+    <div class="form-group"><label>کام کی تفصیل</label><input type="text" id="loc-note-input" placeholder="مثال: بل تقسیم کیے"></div>
+    <button class="btn btn-primary btn-block" id="gps-btn" onclick="getGPSAndLog()">📡 GPS کے ساتھ محفوظ کریں</button>
+    <div style="text-align:center;margin:8px 0;color:var(--muted);font-size:12px">— یا —</div>
+    <button class="btn btn-outline btn-block" onclick="logLocationManual()">📍 بغیر GPS محفوظ کریں</button>
+  </div>
+  <div class="section-card">
+    <div class="section-title">📜 میری لوکیشن تاریخ</div>
+    <div id="my-location-log"></div>
+  </div>
+</div>
+
+</main>
+
+<!-- ========== MODALS ========== -->
+<!-- Add Clerk -->
+<div class="modal-overlay" id="modal-clerk">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">👤 نیا کلرک</div><button class="close-btn" onclick="closeModal('modal-clerk')">✕</button></div>
+    <div class="form-group"><label>نام *</label><input type="text" id="clerk-name" placeholder="مکمل نام"></div>
+    <div class="form-group"><label>فون *</label><input type="text" id="clerk-phone" placeholder="03XX-XXXXXXX"></div>
+    <div class="form-group"><label>علاقہ</label><input type="text" id="clerk-area" placeholder="وارڈ نمبر 1"></div>
+    <div class="form-group"><label>کنکشن تعداد</label><input type="number" id="clerk-connections" value="200"></div>
+    <div class="form-group"><label>PIN (لاگ ان کے لیے)</label><input type="text" id="clerk-pin-input" placeholder="4 ہندسے" value="1234" maxlength="6"></div>
+    <button class="btn btn-primary btn-block" onclick="addClerk()" style="margin-top:6px">✔ محفوظ کریں</button>
+  </div>
+</div>
+
+<!-- Add Connection -->
+<div class="modal-overlay" id="modal-conn">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">🔗 نیا کنکشن</div><button class="close-btn" onclick="closeModal('modal-conn')">✕</button></div>
+    <div class="form-group"><label>مالک نام *</label><input type="text" id="conn-owner" placeholder="مکمل نام"></div>
+    <div class="form-group"><label>علاقہ *</label><input type="text" id="conn-area" placeholder="محلہ/گلی"></div>
+    <div class="form-group"><label>فون</label><input type="text" id="conn-phone" placeholder="03XX-XXXXXXX"></div>
+    <div class="form-group"><label>ماہانہ رقم</label><input type="number" id="conn-amount" value="200"></div>
+    <div class="form-group"><label>کلرک *</label><select id="conn-clerk-sel"></select></div>
+    <button class="btn btn-primary btn-block" onclick="addConnection()" style="margin-top:6px">✔ محفوظ کریں</button>
+  </div>
+</div>
+
+<!-- Clerk Detail -->
+<div class="modal-overlay" id="modal-clerk-detail">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header"><div class="modal-title" id="detail-title">کلرک تفصیل</div><button class="close-btn" onclick="closeModal('modal-clerk-detail')">✕</button></div>
+    <div id="detail-content"></div>
+  </div>
+</div>
+
+<script>
+// ===================== STATE =====================
+let DB = { clerks:{}, connections:{}, locationLogs:{} };
+let currentRole = null; // 'admin' or 'clerk'
+let currentClerk = null;
+let billFilter = { search:'', clerk:'', status:'' };
+let myBillFilter = { search:'', status:'' };
+const ADMIN_PASSWORD = 'admin123';
+let dailyChartInst, pieChartInst;
+
+// ===================== FIREBASE HELPERS =====================
+function fbGet(path) {
+  return window.firebaseGet(window.firebaseRef(window.firebaseDB, path));
+}
+function fbSet(path, data) {
+  return window.firebaseSet(window.firebaseRef(window.firebaseDB, path), data);
+}
+function fbUpdate(path, data) {
+  return window.firebaseUpdate(window.firebaseRef(window.firebaseDB, path), data);
+}
+function fbRemove(path) {
+  return window.firebaseRemove(window.firebaseRef(window.firebaseDB, path));
+}
+function fbListen(path, cb) {
+  window.firebaseOnValue(window.firebaseRef(window.firebaseDB, path), snap => {
+    cb(snap.val() || {});
+  });
+}
+
+// ===================== INIT =====================
+document.addEventListener('firebaseReady', () => {
+  // Restore session
+  const savedRole = sessionStorage.getItem('wsRole');
+  const savedClerkId = sessionStorage.getItem('wsClerkId');
+  if (savedRole === 'admin') {
+    startAdminSession();
+  } else if (savedRole === 'clerk' && savedClerkId) {
+    fbGet('clerks/' + savedClerkId).then(snap => {
+      if (snap.val()) {
+        currentClerk = { id: savedClerkId, ...snap.val() };
+        startClerkSession();
+      }
+    });
+  }
+
+  // Set date
+  const now = new Date();
+  const months = ['جنوری','فروری','مارچ','اپریل','مئی','جون','جولائی','اگست','ستمبر','اکتوبر','نومبر','دسمبر'];
+  document.getElementById('header-date').textContent = months[now.getMonth()] + ' ' + now.getFullYear();
+
+  // Load clerks for login dropdown
+  fbGet('clerks').then(snap => {
+    const clerks = snap.val() || {};
+    const sel = document.getElementById('clerk-sel');
+    sel.innerHTML = '<option value="">— اپنا نام منتخب کریں —</option>';
+    Object.entries(clerks).forEach(([id, cl]) => {
+      const opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = cl.name + ' — ' + (cl.area || '');
+      sel.appendChild(opt);
+    });
+    document.getElementById('clerk-loading').style.display = 'none';
+    sel.style.display = 'block';
+    document.getElementById('clerk-pin').style.display = 'block';
+    document.getElementById('clerk-login-btn').style.display = 'block';
+  });
+});
+
+// ===================== LOGIN =====================
+let loginRole = 'admin';
+function setRole(r) {
+  loginRole = r;
+  document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('admin-login-form').style.display = r === 'admin' ? 'block' : 'none';
+  document.getElementById('clerk-login-form').style.display = r === 'clerk' ? 'block' : 'none';
+}
+
+function adminLogin() {
+  const pass = document.getElementById('admin-pass').value;
+  const err = document.getElementById('admin-err');
+  if (pass === ADMIN_PASSWORD) {
+    err.style.display = 'none';
+    sessionStorage.setItem('wsRole', 'admin');
+    startAdminSession();
+  } else {
+    err.style.display = 'block';
+  }
+}
+
+function clerkLogin() {
+  const selVal = document.getElementById('clerk-sel').value;
+  const pin = document.getElementById('clerk-pin').value;
+  const err = document.getElementById('clerk-err');
+  if (!selVal) { err.style.display = 'block'; err.textContent = '⚠ پہلے اپنا نام منتخب کریں'; return; }
+  fbGet('clerks/' + selVal).then(snap => {
+    const cl = snap.val();
+    if (!cl) { err.style.display = 'block'; err.textContent = '⚠ کلرک نہیں ملا'; return; }
+    const validPin = cl.pin || '1234';
+    if (pin !== validPin) { err.style.display = 'block'; err.textContent = '⚠ PIN غلط ہے (ڈیفالٹ: 1234)'; return; }
+    err.style.display = 'none';
+    currentClerk = { id: selVal, ...cl };
+    sessionStorage.setItem('wsRole', 'clerk');
+    sessionStorage.setItem('wsClerkId', selVal);
+    startClerkSession();
+  });
+}
+
+function startAdminSession() {
+  currentRole = 'admin';
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('admin-nav').style.display = 'flex';
+  document.getElementById('clerk-nav').style.display = 'none';
+  document.getElementById('header-role-label').textContent = 'ایڈمن پینل';
+  document.getElementById('header-user-badge').textContent = '🔐 ایڈمن';
+  showPage('dashboard');
+  listenAdminData();
+}
+
+function startClerkSession() {
+  currentRole = 'clerk';
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('clerk-nav').style.display = 'flex';
+  document.getElementById('admin-nav').style.display = 'none';
+  document.getElementById('header-role-label').textContent = currentClerk.name;
+  document.getElementById('header-user-badge').textContent = currentClerk.area || 'کلرک';
+  showClerkPage('chome');
+  listenClerkData();
+}
+
+function doLogout() {
+  sessionStorage.clear();
+  currentRole = null; currentClerk = null;
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('admin-nav').style.display = 'none';
+  document.getElementById('clerk-nav').style.display = 'none';
+  document.getElementById('admin-pass').value = '';
+  document.getElementById('clerk-pin').value = '';
+}
+
+// ===================== LISTEN DATA =====================
+function listenAdminData() {
+  fbListen('clerks', data => { DB.clerks = data; adminUpdateAll(); });
+  fbListen('connections', data => { DB.connections = data; adminUpdateAll(); });
+  fbListen('locationLogs', data => { DB.locationLogs = data; renderLocationLog(); });
+}
+
+function listenClerkData() {
+  fbListen('connections', data => { DB.connections = data; clerkUpdateAll(); });
+  fbListen('locationLogs', data => { DB.locationLogs = data; renderMyLocationLog(); renderAttPage(); });
+  fbListen('clerks/' + currentClerk.id, data => {
+    if (data) { currentClerk = { id: currentClerk.id, ...data }; renderAttPage(); }
+  });
+}
+
+// ===================== ADMIN UPDATE =====================
+function adminUpdateAll() {
+  updateAdminStats();
+  renderClerkTable();
+  renderBillsTable();
+  populateAdminSelects();
+  renderReportPreview();
+  renderConnectionsTable();
+}
+
+function updateAdminStats() {
+  const conns = Object.values(DB.connections);
+  const clerks = Object.values(DB.clerks);
+  const delivered = conns.filter(c => c.status === 'delivered').length;
+  const pct = conns.length > 0 ? Math.round(delivered / conns.length * 100) : 0;
+  document.getElementById('s-total').textContent = conns.length;
+  document.getElementById('s-delivered').textContent = delivered;
+  document.getElementById('s-pending').textContent = conns.length - delivered;
+  document.getElementById('s-clerks').textContent = clerks.length;
+  document.getElementById('main-progress').style.width = pct + '%';
+  const pb = document.getElementById('prog-pct');
+  pb.textContent = pct + '% مکمل';
+  pb.className = 'badge ' + (pct >= 80 ? 'badge-green' : pct >= 50 ? 'badge-amber' : 'badge-red');
+}
+
+function renderClerkTable() {
+  const tbody = document.getElementById('clerks-tbody');
+  const dashTbody = document.getElementById('dash-clerk-tbody');
+  if (!tbody || !dashTbody) return;
+  tbody.innerHTML = ''; dashTbody.innerHTML = '';
+  Object.entries(DB.clerks).forEach(([id, cl], i) => {
+    const clConns = Object.values(DB.connections).filter(c => c.clerkId === id);
+    const delivered = clConns.filter(c => c.status === 'delivered').length;
+    const pending = clConns.length - delivered;
+    const pct = clConns.length > 0 ? Math.round(delivered / clConns.length * 100) : 0;
+    const logs = Object.values(DB.locationLogs).filter(l => l.clerkId === id && isToday(l.datetime));
+    const activeToday = logs.length > 0;
+    tbody.innerHTML += `<tr>
+      <td style="font-family:'Oxanium';color:var(--muted)">${i+1}</td>
+      <td><strong>${cl.name}</strong><br><small style="color:var(--muted)">${cl.area||''}</small></td>
+      <td style="font-family:'Oxanium';font-size:12px">${cl.phone||''}</td>
+      <td style="font-family:'Oxanium';font-weight:700">${clConns.length}</td>
+      <td style="color:var(--green);font-family:'Oxanium';font-weight:700">${delivered}</td>
+      <td style="color:var(--amber);font-family:'Oxanium';font-weight:700">${pending}</td>
+      <td>${activeToday ? '<span class="badge badge-green">✅ فیلڈ</span>' : '<span class="badge badge-red">❌ غیر</span>'}</td>
+      <td style="font-family:'Oxanium'">${cl.daysWorked||0}</td>
+      <td><div class="progress-wrap" style="width:60px"><div class="progress-bar" style="width:${pct}%"></div></div><small style="font-family:'Oxanium';color:var(--muted)">${pct}%</small></td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick="showClerkDetail('${id}')">👁</button>
+        <button class="btn btn-green btn-sm" onclick="markAllDelivered('${id}')">✅ سب</button>
+        <button class="btn btn-red btn-sm" onclick="deleteClerk('${id}')">🗑</button>
+      </td>
+    </tr>`;
+    dashTbody.innerHTML += `<tr>
+      <td><strong>${cl.name}</strong></td>
+      <td style="font-family:'Oxanium'">${clConns.length}</td>
+      <td style="color:var(--green);font-family:'Oxanium'">${delivered}</td>
+      <td style="color:var(--amber);font-family:'Oxanium'">${pending}</td>
+      <td><div style="display:flex;align-items:center;gap:6px"><div class="progress-wrap" style="width:55px"><div class="progress-bar" style="width:${pct}%"></div></div><span style="font-family:'Oxanium';font-size:12px;color:var(--muted)">${pct}%</span></div></td>
+      <td>${activeToday ? '<span class="badge badge-green">✅</span>' : '<span class="badge badge-red">❌</span>'}</td>
+    </tr>`;
+  });
+}
+
+function renderBillsTable() {
+  const tbody = document.getElementById('bills-tbody');
+  if (!tbody) return;
+  let conns = Object.entries(DB.connections).map(([id, c]) => ({ fbId: id, ...c }));
+  if (billFilter.clerk) conns = conns.filter(c => c.clerkId === billFilter.clerk);
+  if (billFilter.status) conns = conns.filter(c => c.status === billFilter.status);
+  if (billFilter.search) {
+    const s = billFilter.search.toLowerCase();
+    conns = conns.filter(c => (c.owner||'').includes(s) || String(c.id||'').includes(s) || (c.area||'').includes(s));
+  }
+  const shown = conns.slice(0, 100);
+  tbody.innerHTML = shown.map(c => {
+    const clerk = DB.clerks[c.clerkId];
+    return `<tr>
+      <td style="font-family:'Oxanium';color:var(--teal);font-weight:700">${c.id||c.fbId}</td>
+      <td>${c.owner||''}</td><td>${c.area||''}</td>
+      <td>${clerk ? clerk.name : '—'}</td>
+      <td style="font-family:'Oxanium'">Rs.${c.amount||0}</td>
+      <td>${c.status==='delivered' ? '<span class="badge badge-green">✅ تقسیم</span>' : '<span class="badge badge-amber">⏳ باقی</span>'}</td>
+      <td style="font-size:12px;color:var(--muted)">${c.deliveredDate||'—'}</td>
+      <td>${c.status==='pending'
+        ? `<button class="btn btn-green btn-sm" onclick="adminMarkDelivered('${c.fbId}')">✅</button>`
+        : `<button class="btn btn-outline btn-sm" onclick="adminMarkPending('${c.fbId}')">↩</button>`}
+        <button class="btn btn-red btn-sm" onclick="deleteConn('${c.fbId}')">🗑</button>
+      </td>
+    </tr>`;
+  }).join('');
+  if (conns.length > 100) {
+    tbody.innerHTML += `<tr><td colspan="8" style="text-align:center;color:var(--muted);font-size:12px;padding:10px">مزید ${conns.length-100} ریکارڈ — فلٹر استعمال کریں</td></tr>`;
+  }
+}
+
+function filterBills(v) { billFilter.search = v; renderBillsTable(); }
+function filterBillsByClerk(v) { billFilter.clerk = v; renderBillsTable(); }
+function filterBillsByStatus(v) { billFilter.status = v; renderBillsTable(); }
+
+function adminMarkDelivered(fbId) {
+  fbUpdate('connections/' + fbId, { status:'delivered', deliveredDate: new Date().toLocaleDateString('ur-PK') });
+  showNotif('✅ بل تقسیم شدہ');
+}
+function adminMarkPending(fbId) {
+  fbUpdate('connections/' + fbId, { status:'pending', deliveredDate:'' });
+  showNotif('↩ واپس باقی');
+}
+function markAllDelivered(clerkId) {
+  const today = new Date().toLocaleDateString('ur-PK');
+  Object.entries(DB.connections).forEach(([fbId, c]) => {
+    if (c.clerkId === clerkId && c.status === 'pending') {
+      fbUpdate('connections/' + fbId, { status:'delivered', deliveredDate: today });
+    }
+  });
+  showNotif('✅ تمام بل تقسیم شدہ');
+}
+
+function renderLocationLog() {
+  const container = document.getElementById('location-log');
+  if (!container) return;
+  const filter = document.getElementById('loc-filter')?.value || '';
+  let logs = Object.values(DB.locationLogs);
+  if (filter) logs = logs.filter(l => l.clerkId === filter);
+  logs.sort((a, b) => new Date(b.datetime) - new Date(a.datetime));
+  if (logs.length === 0) { container.innerHTML = '<p style="color:var(--muted);text-align:center;padding:20px">کوئی لوکیشن نہیں</p>'; return; }
+  container.innerHTML = logs.slice(0, 50).map(l => `
+    <div class="loc-entry">
+      <div class="loc-dot" style="${l.lat ? 'background:var(--green);box-shadow:0 0 8px var(--green)' : ''}"></div>
+      <div style="flex:1">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
+          <strong>${l.clerkName||''}</strong>
+          <span style="font-family:'Oxanium';font-size:11px;color:var(--muted)">${new Date(l.datetime).toLocaleString('ur-PK')}</span>
+        </div>
+        <div style="color:var(--teal);font-size:13px;margin-top:4px">📍 ${l.area||''}</div>
+        ${l.note ? `<div style="color:var(--muted);font-size:12px">${l.note}</div>` : ''}
+        ${l.lat ? `<div style="font-size:10px;color:rgba(255,255,255,0.3)">GPS: ${l.lat}, ${l.lng}</div>` : ''}
+      </div>
+    </div>`).join('');
+}
+function filterLocations(v) { renderLocationLog(); }
+
+function renderConnectionsTable() {
+  const tbody = document.getElementById('conn-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = Object.entries(DB.connections).slice(0, 100).map(([fbId, c]) => {
+    const clerk = DB.clerks[c.clerkId];
+    return `<tr>
+      <td style="font-family:'Oxanium';color:var(--teal)">${c.id||fbId}</td>
+      <td>${c.owner||''}</td><td>${c.area||''}</td>
+      <td style="font-family:'Oxanium';font-size:12px">${c.phone||''}</td>
+      <td style="font-family:'Oxanium'">Rs.${c.amount||0}</td>
+      <td>${clerk ? clerk.name : '—'}</td>
+      <td><button class="btn btn-red btn-sm" onclick="deleteConn('${fbId}')">🗑</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function populateAdminSelects() {
+  const clerkEntries = Object.entries(DB.clerks);
+  const selIds = ['bill-clerk-filter', 'loc-filter', 'report-clerk', 'conn-clerk-sel'];
+  selIds.forEach(sid => {
+    const sel = document.getElementById(sid);
+    if (!sel) return;
+    const val = sel.value;
+    const firstText = sid === 'conn-clerk-sel' ? null : 'سب کلرکس';
+    sel.innerHTML = firstText ? `<option value="">${firstText}</option>` : '';
+    clerkEntries.forEach(([id, cl]) => {
+      const opt = document.createElement('option');
+      opt.value = id; opt.textContent = cl.name;
+      sel.appendChild(opt);
+    });
+    sel.value = val;
+  });
+}
+
+// ===================== CLERK MANAGEMENT =====================
+function addClerk() {
+  const name = document.getElementById('clerk-name').value.trim();
+  const phone = document.getElementById('clerk-phone').value.trim();
+  const area = document.getElementById('clerk-area').value.trim();
+  const conns = parseInt(document.getElementById('clerk-connections').value) || 0;
+  const pin = document.getElementById('clerk-pin-input').value.trim() || '1234';
+  if (!name) { showNotif('⚠ نام ضروری ہے', true); return; }
+  const newRef = window.firebasePush(window.firebaseRef(window.firebaseDB, 'clerks'));
+  fbSet('clerks/' + newRef.key, { name, phone, area, totalConn: conns, daysWorked: 0, pin });
+  closeModal('modal-clerk');
+  ['clerk-name','clerk-phone','clerk-area'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('clerk-connections').value = 200;
+  document.getElementById('clerk-pin-input').value = '1234';
+  showNotif('✅ کلرک شامل ہو گیا');
+}
+
+function deleteClerk(id) {
+  if (!confirm('کلرک حذف کریں؟')) return;
+  fbRemove('clerks/' + id);
+  showNotif('🗑 کلرک حذف ہو گیا');
+}
+
+function showClerkDetail(id) {
+  const cl = DB.clerks[id];
+  if (!cl) return;
+  const clConns = Object.values(DB.connections).filter(c => c.clerkId === id);
+  const delivered = clConns.filter(c => c.status === 'delivered').length;
+  const logs = Object.values(DB.locationLogs).filter(l => l.clerkId === id).sort((a,b) => new Date(b.datetime)-new Date(a.datetime));
+  document.getElementById('detail-title').textContent = '👤 ' + cl.name;
+  document.getElementById('detail-content').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+      <div style="background:rgba(0,212,170,0.08);border-radius:10px;padding:12px;text-align:center">
+        <div style="font-size:11px;color:var(--muted)">کل بل</div>
+        <div style="font-family:'Oxanium';font-size:22px;font-weight:800;color:var(--teal)">${clConns.length}</div>
+      </div>
+      <div style="background:rgba(39,174,96,0.08);border-radius:10px;padding:12px;text-align:center">
+        <div style="font-size:11px;color:var(--muted)">تقسیم</div>
+        <div style="font-family:'Oxanium';font-size:22px;font-weight:800;color:var(--green)">${delivered}</div>
+      </div>
+      <div style="background:rgba(245,166,35,0.08);border-radius:10px;padding:12px;text-align:center">
+        <div style="font-size:11px;color:var(--muted)">باقی</div>
+        <div style="font-family:'Oxanium';font-size:22px;font-weight:800;color:var(--amber)">${clConns.length-delivered}</div>
+      </div>
+      <div style="background:rgba(52,152,219,0.08);border-radius:10px;padding:12px;text-align:center">
+        <div style="font-size:11px;color:var(--muted)">فیلڈ دن</div>
+        <div style="font-family:'Oxanium';font-size:22px;font-weight:800;color:#3498db">${cl.daysWorked||0}</div>
+      </div>
+    </div>
+    <div style="font-size:13px;color:var(--teal);margin-bottom:10px">PIN: <span style="font-family:'Oxanium'">${cl.pin||'1234'}</span></div>
+    <div style="font-size:13px;color:var(--teal);margin-bottom:10px">📜 لوکیشن لاگ</div>
+    ${logs.slice(0,6).map(l => `<div class="loc-entry"><div class="loc-dot"></div><div>
+      <div style="color:var(--teal);font-size:13px">📍 ${l.area||''}</div>
+      <div style="font-size:11px;color:var(--muted)">${new Date(l.datetime).toLocaleString('ur-PK')} ${l.note ? '— '+l.note : ''}</div>
+    </div></div>`).join('') || '<p style="color:var(--muted);font-size:13px">کوئی لاگ نہیں</p>'}
+  `;
+  openModal('modal-clerk-detail');
+}
+
+// ===================== CONNECTION MANAGEMENT =====================
+function openAddConn() {
+  populateAdminSelects();
+  openModal('modal-conn');
+}
+function addConnection() {
+  const owner = document.getElementById('conn-owner').value.trim();
+  const area = document.getElementById('conn-area').value.trim();
+  const phone = document.getElementById('conn-phone').value.trim();
+  const amount = parseInt(document.getElementById('conn-amount').value) || 200;
+  const clerkId = document.getElementById('conn-clerk-sel').value;
+  if (!owner || !area || !clerkId) { showNotif('⚠ تمام ضروری فیلڈز بھریں', true); return; }
+  const maxId = Object.values(DB.connections).length > 0 ? Math.max(...Object.values(DB.connections).map(c => c.id||0)) : 1000;
+  const newRef = window.firebasePush(window.firebaseRef(window.firebaseDB, 'connections'));
+  fbSet('connections/' + newRef.key, { id: maxId+1, owner, area, phone, amount, clerkId, status:'pending', deliveredDate:'' });
+  closeModal('modal-conn');
+  showNotif('✅ کنکشن شامل ہو گیا');
+}
+function deleteConn(fbId) {
+  if (!confirm('کنکشن حذف کریں؟')) return;
+  fbRemove('connections/' + fbId);
+  showNotif('🗑 حذف ہو گیا');
+}
+
+// ===================== REPORTS =====================
+function renderReportPreview() {
+  const preview = document.getElementById('report-preview');
+  if (!preview) return;
+  const type = document.getElementById('report-type')?.value || 'daily';
+  const clerkId = document.getElementById('report-clerk')?.value || '';
+  const conns = Object.values(DB.connections);
+  const total = conns.length;
+  const delivered = conns.filter(c => c.status === 'delivered').length;
+  const pending = total - delivered;
+  let html = `<div style="background:rgba(255,255,255,0.02);border-radius:10px;padding:18px;border:1px solid var(--border)">
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="font-size:17px;font-weight:700;color:var(--teal)">💧 واٹر سپلائی سکیم — کلر سیداں</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px">${new Date().toLocaleDateString('ur-PK')}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px">
+      <div style="background:rgba(0,212,170,0.1);padding:10px;border-radius:8px;text-align:center">
+        <div style="font-family:'Oxanium';font-size:20px;color:var(--teal)">${total}</div><div style="font-size:11px;color:var(--muted)">کل بل</div>
+      </div>
+      <div style="background:rgba(39,174,96,0.1);padding:10px;border-radius:8px;text-align:center">
+        <div style="font-family:'Oxanium';font-size:20px;color:var(--green)">${delivered}</div><div style="font-size:11px;color:var(--muted)">تقسیم</div>
+      </div>
+      <div style="background:rgba(245,166,35,0.1);padding:10px;border-radius:8px;text-align:center">
+        <div style="font-family:'Oxanium';font-size:20px;color:var(--amber)">${pending}</div><div style="font-size:11px;color:var(--muted)">باقی</div>
+      </div>
+    </div>
+    <table style="width:100%;border-collapse:collapse">
+      <tr style="background:rgba(0,212,170,0.08)">
+        <th style="padding:9px;text-align:right;color:var(--teal);font-size:12px">کلرک</th>
+        <th style="padding:9px;text-align:right;color:var(--teal);font-size:12px">کل</th>
+        <th style="padding:9px;text-align:right;color:var(--teal);font-size:12px">تقسیم</th>
+        <th style="padding:9px;text-align:right;color:var(--teal);font-size:12px">باقی</th>
+        <th style="padding:9px;text-align:right;color:var(--teal);font-size:12px">%</th>
+      </tr>`;
+  let clerksToShow = Object.entries(DB.clerks);
+  if (clerkId) clerksToShow = clerksToShow.filter(([id]) => id === clerkId);
+  clerksToShow.forEach(([id, cl]) => {
+    const cConns = conns.filter(c => c.clerkId === id);
+    const d = cConns.filter(c => c.status === 'delivered').length;
+    const p = cConns.length - d;
+    const pct = cConns.length > 0 ? Math.round(d/cConns.length*100) : 0;
+    html += `<tr style="border-bottom:1px solid rgba(255,255,255,0.05)">
+      <td style="padding:9px;font-size:13px">${cl.name}</td>
+      <td style="padding:9px;font-family:'Oxanium';font-size:13px">${cConns.length}</td>
+      <td style="padding:9px;color:var(--green);font-family:'Oxanium';font-size:13px">${d}</td>
+      <td style="padding:9px;color:var(--amber);font-family:'Oxanium';font-size:13px">${p}</td>
+      <td style="padding:9px;font-family:'Oxanium';font-size:13px">${pct}%</td>
+    </tr>`;
+  });
+  html += `</table></div>`;
+  preview.innerHTML = html;
+}
+
+function generatePDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
+  const now = new Date();
+  doc.setFillColor(10,22,40); doc.rect(0,0,210,297,'F');
+  doc.setFillColor(0,212,170); doc.rect(0,0,210,28,'F');
+  doc.setTextColor(10,22,40); doc.setFontSize(14); doc.setFont('helvetica','bold');
+  doc.text('Water Supply Scheme - Kallar Syedan', 105, 12, {align:'center'});
+  doc.setFontSize(9); doc.text('Report: ' + now.toLocaleDateString(), 105, 20, {align:'center'});
+  let y = 36;
+  const conns = Object.values(DB.connections);
+  const total = conns.length;
+  const delivered = conns.filter(c => c.status==='delivered').length;
+  const boxes = [{label:'Total',val:total,x:20},{label:'Delivered',val:delivered,x:85},{label:'Remaining',val:total-delivered,x:150}];
+  boxes.forEach(b => {
+    doc.setFillColor(17,34,64); doc.roundedRect(b.x,y,50,20,3,3,'F');
+    doc.setTextColor(0,212,170); doc.setFontSize(14); doc.setFont('helvetica','bold');
+    doc.text(String(b.val),b.x+25,y+11,{align:'center'});
+    doc.setFontSize(7); doc.setTextColor(136,153,187);
+    doc.text(b.label,b.x+25,y+17,{align:'center'});
+  });
+  y += 30;
+  doc.setFillColor(0,212,170); doc.rect(10,y,190,7,'F');
+  doc.setTextColor(10,22,40); doc.setFontSize(8); doc.setFont('helvetica','bold');
+  ['Clerk','Area','Total','Delivered','Pending','%'].forEach((h,i) => doc.text(h,[15,60,100,125,150,175][i],y+4.5));
+  y += 8;
+  Object.entries(DB.clerks).forEach(([id,cl],idx) => {
+    const cConns = conns.filter(c => c.clerkId===id);
+    const d = cConns.filter(c => c.status==='delivered').length;
+    const pct = cConns.length > 0 ? Math.round(d/cConns.length*100) : 0;
+    if (idx%2===0) { doc.setFillColor(17,34,64); doc.rect(10,y,190,7,'F'); }
+    doc.setTextColor(232,240,254); doc.setFont('helvetica','normal');
+    [cl.name, cl.area||'', String(cConns.length), String(d), String(cConns.length-d), pct+'%'].forEach((v,i) => doc.text(v,[15,60,100,125,150,175][i],y+4.5));
+    y += 7;
+    if (y > 270) { doc.addPage(); doc.setFillColor(10,22,40); doc.rect(0,0,210,297,'F'); y=20; }
+  });
+  doc.setFillColor(17,34,64); doc.rect(0,285,210,12,'F');
+  doc.setTextColor(136,153,187); doc.setFontSize(7);
+  doc.text('Generated: ' + now.toLocaleString() + ' | Water Supply Scheme Kallar Syedan', 105, 292, {align:'center'});
+  doc.save('Report-' + now.toISOString().split('T')[0] + '.pdf');
+  showNotif('📥 PDF ڈاؤنلوڈ ہو رہی ہے');
+}
+
+// ===================== CHARTS =====================
+function renderCharts() {
+  const conns = Object.values(DB.connections);
+  const labels = [], data = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    labels.push(d.toLocaleDateString('ur-PK',{day:'numeric',month:'short'}));
+    const dayStr = d.toLocaleDateString('ur-PK');
+    data.push(conns.filter(c => c.deliveredDate===dayStr).length);
+  }
+  const dCtx = document.getElementById('dailyChart')?.getContext('2d');
+  if (dCtx) {
+    if (dailyChartInst) dailyChartInst.destroy();
+    dailyChartInst = new Chart(dCtx, { type:'bar', data:{ labels, datasets:[{label:'تقسیم',data,backgroundColor:'rgba(0,212,170,0.7)',borderColor:'#00d4aa',borderWidth:1,borderRadius:4}] }, options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#8899bb',font:{size:10}},grid:{color:'rgba(255,255,255,0.05)'}},y:{ticks:{color:'#8899bb'},grid:{color:'rgba(255,255,255,0.05)'}}}} });
+  }
+  const pCtx = document.getElementById('clerkPieChart')?.getContext('2d');
+  if (pCtx) {
+    if (pieChartInst) pieChartInst.destroy();
+    const pieLabels = Object.values(DB.clerks).map(c => c.name);
+    const pieData = Object.keys(DB.clerks).map(id => conns.filter(c => c.clerkId===id).length);
+    pieChartInst = new Chart(pCtx, { type:'doughnut', data:{ labels:pieLabels, datasets:[{data:pieData,backgroundColor:['#00d4aa','#f5a623','#3498db','#e74c3c','#9b59b6','#1abc9c'],borderColor:'#0a1628',borderWidth:3}] }, options:{responsive:true,plugins:{legend:{position:'bottom',labels:{color:'#8899bb',font:{size:11},padding:10}}}} });
+  }
+}
+
+// ===================== CLERK FUNCTIONS =====================
+function clerkUpdateAll() {
+  updateClerkStats();
+  populateAreaFilter();
+  renderHomeList();
+  renderMyBills();
+}
+
+function getMyConns() {
+  if (!currentClerk) return [];
+  return Object.entries(DB.connections).filter(([,c]) => c.clerkId === currentClerk.id).map(([fbId,c]) => ({fbId,...c}));
+}
+
+function updateClerkStats() {
+  const myConns = getMyConns();
+  const done = myConns.filter(c => c.status==='delivered').length;
+  const pending = myConns.length - done;
+  const pct = myConns.length > 0 ? Math.round(done/myConns.length*100) : 0;
+  document.getElementById('ch-total').textContent = myConns.length;
+  document.getElementById('ch-done').textContent = done;
+  document.getElementById('ch-pending').textContent = pending;
+  const pb = document.getElementById('my-progress');
+  if (pb) pb.style.width = pct + '%';
+  const cpDone = document.getElementById('cp-done');
+  const cpPct = document.getElementById('cp-pct');
+  const cpTotal = document.getElementById('cp-total');
+  if (cpDone) cpDone.textContent = done + ' تقسیم';
+  if (cpPct) cpPct.textContent = pct + '%';
+  if (cpTotal) cpTotal.textContent = myConns.length + ' کل';
+}
+
+function populateAreaFilter() {
+  const areas = [...new Set(getMyConns().map(c => c.area).filter(Boolean))];
+  const sel = document.getElementById('area-filter-home');
+  if (!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">سب علاقے</option>';
+  areas.forEach(a => { const opt = document.createElement('option'); opt.value = a; opt.textContent = a; sel.appendChild(opt); });
+  sel.value = cur;
+}
+
+function renderHomeList() {
+  if (!currentClerk) return;
+  const area = document.getElementById('area-filter-home')?.value || '';
+  let pending = getMyConns().filter(c => c.status==='pending');
+  if (area) pending = pending.filter(c => c.area===area);
+  pending = pending.slice(0, 30);
+  const list = document.getElementById('home-bill-list');
+  const empty = document.getElementById('home-empty');
+  if (!list) return;
+  if (pending.length===0) { list.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  list.innerHTML = pending.map(c => `
+    <div class="quick-item" id="qi-${c.fbId}">
+      <div>
+        <div class="quick-name">${c.owner||''}</div>
+        <div class="quick-area">${c.area||''}</div>
+        <div class="quick-conn">#${c.id||c.fbId} • Rs.${c.amount||0}</div>
+      </div>
+      <button class="btn btn-green btn-sm" onclick="clerkDeliver('${c.fbId}')">✅ تقسیم</button>
+    </div>`).join('');
+}
+
+function clerkDeliver(fbId) {
+  fbUpdate('connections/' + fbId, { status:'delivered', deliveredDate: new Date().toLocaleDateString('ur-PK') });
+  const el = document.getElementById('qi-' + fbId);
+  if (el) { el.style.opacity='0.3'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(), 300); }
+  showNotif('✅ بل تقسیم شدہ');
+}
+
+function renderMyBills() {
+  if (!currentClerk) return;
+  let conns = getMyConns();
+  if (myBillFilter.status) conns = conns.filter(c => c.status===myBillFilter.status);
+  if (myBillFilter.search) { const s=myBillFilter.search.toLowerCase(); conns=conns.filter(c=>(c.owner||'').includes(s)||String(c.id||'').includes(s)||(c.area||'').includes(s)); }
+  const tbody = document.getElementById('my-bills-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = conns.slice(0,100).map(c => `<tr>
+    <td style="font-family:'Oxanium';color:var(--teal)">${c.id||c.fbId}</td>
+    <td><strong>${c.owner||''}</strong></td>
+    <td style="font-size:12px;color:var(--muted)">${c.area||''}</td>
+    <td style="font-family:'Oxanium'">Rs.${c.amount||0}</td>
+    <td>${c.status==='delivered' ? '<span class="badge badge-green">✅</span>' : '<span class="badge badge-amber">⏳</span>'}</td>
+    <td>${c.status==='pending'
+      ? `<button class="btn btn-green btn-sm" onclick="clerkDeliver('${c.fbId}')">✅</button>`
+      : `<button class="btn btn-outline btn-sm" onclick="clerkUndoDeliver('${c.fbId}')">↩</button>`}
+    </td>
+  </tr>`).join('');
+}
+function filterMyBills(v) { myBillFilter.search=v; renderMyBills(); }
+function filterMyBillsStatus(v) { myBillFilter.status=v; renderMyBills(); }
+function clerkUndoDeliver(fbId) { fbUpdate('connections/'+fbId,{status:'pending',deliveredDate:''}); showNotif('↩ واپس باقی'); }
+
+// ATTENDANCE
+function isToday(isoStr) {
+  if (!isoStr) return false;
+  const d = new Date(isoStr), t = new Date();
+  return d.getDate()===t.getDate() && d.getMonth()===t.getMonth() && d.getFullYear()===t.getFullYear();
+}
+
+function markAttendance() {
+  if (!currentClerk) return;
+  const logs = Object.values(DB.locationLogs||{});
+  const todayLogs = logs.filter(l => l.clerkId===currentClerk.id && isToday(l.datetime));
+  if (todayLogs.length > 0) { showNotif('آج کی حاضری پہلے سے موجود ہے'); return; }
+  const newRef = window.firebasePush(window.firebaseRef(window.firebaseDB,'locationLogs'));
+  fbSet('locationLogs/'+newRef.key, {
+    clerkId: currentClerk.id, clerkName: currentClerk.name,
+    area: currentClerk.area||'', note:'حاضری — فیلڈ میں موجود',
+    datetime: new Date().toISOString(), lat:null, lng:null, type:'attendance'
+  });
+  fbUpdate('clerks/'+currentClerk.id, { daysWorked: (currentClerk.daysWorked||0)+1 });
+  showNotif('✅ حاضری کامیابی سے لگ گئی!');
+}
+
+function renderAttPage() {
+  if (!currentClerk) return;
+  const logs = Object.values(DB.locationLogs||{}).filter(l => l.clerkId===currentClerk.id);
+  const todayLogs = logs.filter(l => isToday(l.datetime));
+  const btn = document.getElementById('mark-att-btn');
+  const emoji = document.getElementById('att-emoji');
+  const label = document.getElementById('att-label');
+  const time = document.getElementById('att-time');
+  if (todayLogs.length > 0) {
+    if (emoji) emoji.textContent='✅';
+    if (label) { label.textContent='حاضر — آج فیلڈ میں ہیں'; label.style.color='var(--green)'; }
+    if (time) time.textContent='حاضری: '+new Date(todayLogs[0].datetime).toLocaleTimeString('ur-PK');
+    if (btn) { btn.textContent='✅ حاضری لگ چکی ہے'; btn.disabled=true; btn.style.opacity='0.6'; }
+  } else {
+    if (emoji) emoji.textContent='❓';
+    if (label) { label.textContent='ابھی حاضری نہیں لگی'; label.style.color='var(--amber)'; }
+    if (time) time.textContent='بٹن دبائیں';
+    if (btn) { btn.textContent='✅ حاضری لگائیں'; btn.disabled=false; btn.style.opacity='1'; }
+  }
+  const attDays = document.getElementById('att-days');
+  if (attDays) attDays.textContent = currentClerk.daysWorked||0;
+  const today = new Date().toLocaleDateString('ur-PK');
+  const todayBills = getMyConns().filter(c => c.deliveredDate===today).length;
+  const attTB = document.getElementById('att-today-bills');
+  if (attTB) attTB.textContent = todayBills;
+  const attList = document.getElementById('att-log-list');
+  if (attList) {
+    if (logs.length===0) { attList.innerHTML='<p style="color:var(--muted);text-align:center;font-size:13px;padding:14px">کوئی ریکارڈ نہیں</p>'; return; }
+    attList.innerHTML = logs.sort((a,b)=>new Date(b.datetime)-new Date(a.datetime)).slice(0,15).map(l => `
+      <div class="loc-entry">
+        <div class="loc-dot" style="background:${l.type==='attendance'?'var(--green)':'var(--teal)'}"></div>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:600">${l.type==='attendance'?'✅ حاضری':'📍 '+l.area}</div>
+          <div style="font-size:11px;color:var(--muted)">${l.note||''}</div>
+        </div>
+        <div style="font-family:'Oxanium';font-size:11px;color:var(--muted)">${new Date(l.datetime).toLocaleDateString('ur-PK')}</div>
+      </div>`).join('');
+  }
+}
+
+// LOCATION
+function getGPSAndLog() {
+  const area = document.getElementById('loc-area-input').value.trim();
+  const note = document.getElementById('loc-note-input').value.trim();
+  if (!area) { showNotif('⚠ علاقہ لکھیں',true); return; }
+  const btn = document.getElementById('gps-btn');
+  btn.textContent='📡 GPS حاصل ہو رہی ہے...'; btn.classList.add('gps-active'); btn.disabled=true;
+  if (!navigator.geolocation) { btn.textContent='📡 GPS کے ساتھ محفوظ کریں'; btn.classList.remove('gps-active'); btn.disabled=false; logLocToDB(area,note,null,null); return; }
+  navigator.geolocation.getCurrentPosition(
+    pos => { btn.textContent='📡 GPS کے ساتھ محفوظ کریں'; btn.classList.remove('gps-active'); btn.disabled=false; logLocToDB(area,note,pos.coords.latitude.toFixed(5),pos.coords.longitude.toFixed(5)); },
+    () => { btn.textContent='📡 GPS کے ساتھ محفوظ کریں'; btn.classList.remove('gps-active'); btn.disabled=false; logLocToDB(area,note,null,null); },
+    {timeout:10000}
+  );
+}
+function logLocationManual() {
+  const area = document.getElementById('loc-area-input').value.trim();
+  const note = document.getElementById('loc-note-input').value.trim();
+  if (!area) { showNotif('⚠ علاقہ لکھیں',true); return; }
+  logLocToDB(area,note,null,null);
+}
+function logLocToDB(area,note,lat,lng) {
+  const newRef = window.firebasePush(window.firebaseRef(window.firebaseDB,'locationLogs'));
+  fbSet('locationLogs/'+newRef.key, {
+    clerkId:currentClerk.id, clerkName:currentClerk.name,
+    area, note:note||'لوکیشن اپڈیٹ',
+    datetime:new Date().toISOString(), lat, lng, type:'location'
+  });
+  const logs = Object.values(DB.locationLogs||{}).filter(l=>l.clerkId===currentClerk.id&&isToday(l.datetime));
+  if (logs.length===0) fbUpdate('clerks/'+currentClerk.id,{daysWorked:(currentClerk.daysWorked||0)+1});
+  document.getElementById('loc-area-input').value='';
+  document.getElementById('loc-note-input').value='';
+  showNotif('📍 لوکیشن محفوظ'+(lat?' (GPS ✓)':''));
+}
+function renderMyLocationLog() {
+  if (!currentClerk) return;
+  const container = document.getElementById('my-location-log');
+  if (!container) return;
+  const logs = Object.values(DB.locationLogs||{}).filter(l=>l.clerkId===currentClerk.id&&l.type!=='attendance').sort((a,b)=>new Date(b.datetime)-new Date(a.datetime));
+  if (logs.length===0) { container.innerHTML='<p style="color:var(--muted);text-align:center;font-size:13px;padding:14px">ابھی کوئی لوکیشن نہیں</p>'; return; }
+  container.innerHTML = logs.slice(0,20).map(l => `
+    <div class="loc-entry">
+      <div class="loc-dot" style="${l.lat?'background:var(--green);box-shadow:0 0 8px var(--green)':''}"></div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:600">📍 ${l.area||''}</div>
+        <div style="font-size:11px;color:var(--muted)">${l.note||''}${l.lat?' • GPS ✓':''}</div>
+      </div>
+      <div style="font-family:'Oxanium';font-size:11px;color:var(--muted)">${new Date(l.datetime).toLocaleDateString('ur-PK')}</div>
+    </div>`).join('');
+}
+
+// ===================== PAGE NAV =====================
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('#admin-nav .tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name)?.classList.add('active');
+  document.querySelector(`#admin-nav [data-page="${name}"]`)?.classList.add('active');
+  if (name==='dashboard') { renderCharts(); }
+  if (name==='reports') renderReportPreview();
+}
+function showClerkPage(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('#clerk-nav .tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name)?.classList.add('active');
+  document.querySelector(`#clerk-nav [data-cpage="${name}"]`)?.classList.add('active');
+  if (name==='chome') renderHomeList();
+  if (name==='cbills') renderMyBills();
+  if (name==='cattendance') renderAttPage();
+  if (name==='clocation') renderMyLocationLog();
+}
+
+// ===================== MODAL / HELPERS =====================
+function openModal(id) { document.getElementById(id)?.classList.add('open'); }
+function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
+function showNotif(msg, isErr=false) {
+  const el = document.getElementById('notif');
+  el.textContent=msg; el.style.background=isErr?'var(--red)':'var(--teal)'; el.style.color=isErr?'#fff':'var(--navy)';
+  el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2500);
+}
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+document.getElementById('report-date').valueAsDate = new Date();
+</script>
+</body>
+</html>
